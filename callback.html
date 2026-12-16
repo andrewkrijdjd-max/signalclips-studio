@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OAuth Callback — SignalClips Studio</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#11131a; color:#e5e7eb; display:grid; place-items:center; min-height:100vh; margin:0; padding:24px; }
+  .card { max-width:560px; width:100%; background:#191c26; border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:28px; }
+  h1 { font-size:20px; color:#fff; margin-bottom:8px; }
+  p { font-size:14px; color:#9ca3af; margin-bottom:14px; }
+  pre { background:#0e1016; padding:12px; border-radius:8px; overflow-x:auto; font-size:12.5px; color:#6ee7b7; border:1px solid rgba(255,255,255,0.08); }
+  button { margin-top:14px; background:#e5b567; color:#11131a; border:none; padding:9px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>SignalClips AutoPublisher — TikTok Authorization</h1>
+    <p id="msg">Processing TikTok OAuth callback parameters…</p>
+    <pre id="out">Waiting for authorization code…</pre>
+    <button id="copyBtn" style="display:none">Copy Authorization Code</button>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const state = params.get("state");
+    const err = params.get("error");
+    const msg = document.getElementById("msg");
+    const out = document.getElementById("out");
+    const btn = document.getElementById("copyBtn");
+    if (err) {
+      msg.textContent = "Authorization returned an error:";
+      out.style.color = "#fca5a5";
+      out.textContent = err + " — " + (params.get("error_description") || "");
+    } else if (code) {
+      msg.textContent = "Authorization code received cleanly for SignalClips Studio:";
+      out.textContent = "code=" + code + (state ? "\nstate=" + state : "");
+      btn.style.display = "inline-block";
+      btn.onclick = () => {
+        navigator.clipboard.writeText(code);
+        btn.textContent = "Copied!";
+      };
+      // Forward seamlessly if local OAuth setup listener is active on 127.0.0.1:8798
+      fetch("http://127.0.0.1:8798/callback" + window.location.search, { mode: "no-cors" }).catch(() => {});
+    } else {
+      msg.textContent = "OAuth endpoint ready for SignalClips AutoPublisher.";
+      out.textContent = "Redirect URI active: " + window.location.href.split("?")[0];
+    }
+  </script>
+</body>
+</html>
